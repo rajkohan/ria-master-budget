@@ -1,0 +1,6 @@
+{
+  "name": "RiA - MASTER BUDGET",
+  "description": "RiA - MASTER BUDGET - pametna aplikacija za upravljanje ličnim finansijama sa Firebase sinhronizacijom, višekorisničkim profilima i izvozom u PDF/Excel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

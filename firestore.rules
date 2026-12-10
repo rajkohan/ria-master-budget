@@ -1,0 +1,216 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestampsOnCreate(data) {
+      return data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTimestampsOnUpdate(data) {
+      return data.createdAt == existing().createdAt &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+             data.passwordHash is string && data.passwordHash.size() >= 32 && data.passwordHash.size() <= 128 &&
+             data.passwordSalt is string && data.passwordSalt.size() >= 16 && data.passwordSalt.size() <= 64 &&
+             data.avatarColorHex is string && data.avatarColorHex.size() >= 4 && data.avatarColorHex.size() <= 16 &&
+             data.avatarUri is string && data.avatarUri.size() <= 500;
+    }
+
+    function isValidProfileSettings(data, userId, profileId) {
+      return data.userId is string && data.userId == userId &&
+             data.profileId is string && data.profileId == profileId &&
+             data.activeYear is int && data.activeYear >= 2000 && data.activeYear <= 2100 &&
+             data.activeMonth is int && data.activeMonth >= 1 && data.activeMonth <= 12 &&
+             data.exchangeRate is number && data.exchangeRate >= 1.0 && data.exchangeRate <= 10000.0 &&
+             data.expenseCategories is list && data.expenseCategories.size() >= 1 && data.expenseCategories.size() <= 30 &&
+             data.expenseCategories[0] is string &&
+             data.incomeCategories is list && data.incomeCategories.size() >= 1 && data.incomeCategories.size() <= 30 &&
+             data.incomeCategories[0] is string &&
+             data.debtCategories is list && data.debtCategories.size() >= 1 && data.debtCategories.size() <= 30 &&
+             data.debtCategories[0] is string &&
+             data.themeMode in ['DARK', 'LIGHT'] &&
+             data.notificationsEnabled is bool;
+    }
+
+    function isValidPrihod(data, userId, profileId) {
+      return data.userId is string && data.userId == userId &&
+             data.profileId is string && data.profileId == profileId &&
+             data.year is int && data.year >= 2000 && data.year <= 2100 &&
+             data.month is int && data.month >= 1 && data.month <= 12 &&
+             data.day is int && data.day >= 1 && data.day <= 31 &&
+             data.dateIso is string && data.dateIso.size() == 10 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 160 &&
+             data.amountRsd is number && data.amountRsd > 0.0 && data.amountRsd <= 1000000000.0;
+    }
+
+    function isValidRashod(data, userId, profileId) {
+      return data.userId is string && data.userId == userId &&
+             data.profileId is string && data.profileId == profileId &&
+             data.year is int && data.year >= 2000 && data.year <= 2100 &&
+             data.month is int && data.month >= 1 && data.month <= 12 &&
+             data.day is int && data.day >= 1 && data.day <= 31 &&
+             data.dateIso is string && data.dateIso.size() == 10 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 160 &&
+             data.amountRsd is number && data.amountRsd > 0.0 && data.amountRsd <= 1000000000.0;
+    }
+
+    function isValidUstedjeno(data, userId, profileId) {
+      return data.userId is string && data.userId == userId &&
+             data.profileId is string && data.profileId == profileId &&
+             data.year is int && data.year >= 2000 && data.year <= 2100 &&
+             data.month is int && data.month >= 1 && data.month <= 12 &&
+             data.day is int && data.day >= 1 && data.day <= 31 &&
+             data.dateIso is string && data.dateIso.size() == 10 &&
+             data.amountEur is number && data.amountEur >= 0.0 && data.amountEur <= 100000000.0 &&
+             data.exchangeRate is number && data.exchangeRate >= 1.0 && data.exchangeRate <= 10000.0 &&
+             data.amountRsd is number && data.amountRsd >= 0.0 && data.amountRsd <= 1000000000.0 &&
+             data.note is string && data.note.size() <= 200;
+    }
+
+    function isValidDugovanje(data, userId, profileId) {
+      return data.userId is string && data.userId == userId &&
+             data.profileId is string && data.profileId == profileId &&
+             data.dateIso is string && data.dateIso.size() == 10 &&
+             data.person is string && data.person.size() >= 1 && data.person.size() <= 80 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.amountRsd is number && data.amountRsd > 0.0 && data.amountRsd <= 1000000000.0 &&
+             data.direction in ['KO_MENI_DUGUJE', 'KOME_JA_DUGUJEM'] &&
+             data.status in ['Aktivno', 'Vraćeno'] &&
+             data.note is string && data.note.size() <= 200;
+    }
+
+    match /users/{userId}/profiles/{profileId} {
+      allow get: if isOwner(userId) && isValidId(profileId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(profileId) &&
+        incoming().keys().hasAll(['userId', 'name', 'passwordHash', 'passwordSalt', 'avatarColorHex', 'avatarUri', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'name', 'passwordHash', 'passwordSalt', 'avatarColorHex', 'avatarUri', 'createdAt', 'updatedAt']) &&
+        isValidTimestampsOnCreate(incoming()) &&
+        isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(profileId) &&
+        incoming().userId == existing().userId &&
+        isValidTimestampsOnUpdate(incoming()) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'passwordHash', 'passwordSalt', 'avatarColorHex', 'avatarUri', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(profileId);
+
+      match /settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(profileId) && isValidId(settingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(profileId) && isValidId(settingId) &&
+          incoming().keys().hasAll(['userId', 'profileId', 'activeYear', 'activeMonth', 'exchangeRate', 'expenseCategories', 'incomeCategories', 'debtCategories', 'themeMode', 'notificationsEnabled', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'profileId', 'activeYear', 'activeMonth', 'exchangeRate', 'expenseCategories', 'incomeCategories', 'debtCategories', 'themeMode', 'notificationsEnabled', 'createdAt', 'updatedAt']) &&
+          isValidTimestampsOnCreate(incoming()) &&
+          isValidProfileSettings(incoming(), userId, profileId);
+        allow update: if isOwner(userId) && isValidId(profileId) && isValidId(settingId) &&
+          incoming().userId == existing().userId &&
+          incoming().profileId == existing().profileId &&
+          isValidTimestampsOnUpdate(incoming()) &&
+          isValidProfileSettings(incoming(), userId, profileId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['activeYear', 'activeMonth', 'exchangeRate', 'expenseCategories', 'incomeCategories', 'debtCategories', 'themeMode', 'notificationsEnabled', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(profileId) && isValidId(settingId);
+      }
+
+      match /prihodi/{prihodId} {
+        allow get: if isOwner(userId) && isValidId(profileId) && isValidId(prihodId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(profileId) && isValidId(prihodId) &&
+          incoming().keys().hasAll(['userId', 'profileId', 'year', 'month', 'day', 'dateIso', 'category', 'description', 'amountRsd', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'profileId', 'year', 'month', 'day', 'dateIso', 'category', 'description', 'amountRsd', 'createdAt', 'updatedAt']) &&
+          isValidTimestampsOnCreate(incoming()) &&
+          isValidPrihod(incoming(), userId, profileId);
+        allow update: if isOwner(userId) && isValidId(profileId) && isValidId(prihodId) &&
+          incoming().userId == existing().userId &&
+          incoming().profileId == existing().profileId &&
+          isValidTimestampsOnUpdate(incoming()) &&
+          isValidPrihod(incoming(), userId, profileId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['year', 'month', 'day', 'dateIso', 'category', 'description', 'amountRsd', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(profileId) && isValidId(prihodId);
+      }
+
+      match /rashodi/{rashodId} {
+        allow get: if isOwner(userId) && isValidId(profileId) && isValidId(rashodId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(profileId) && isValidId(rashodId) &&
+          incoming().keys().hasAll(['userId', 'profileId', 'year', 'month', 'day', 'dateIso', 'category', 'description', 'amountRsd', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'profileId', 'year', 'month', 'day', 'dateIso', 'category', 'description', 'amountRsd', 'createdAt', 'updatedAt']) &&
+          isValidTimestampsOnCreate(incoming()) &&
+          isValidRashod(incoming(), userId, profileId);
+        allow update: if isOwner(userId) && isValidId(profileId) && isValidId(rashodId) &&
+          incoming().userId == existing().userId &&
+          incoming().profileId == existing().profileId &&
+          isValidTimestampsOnUpdate(incoming()) &&
+          isValidRashod(incoming(), userId, profileId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['year', 'month', 'day', 'dateIso', 'category', 'description', 'amountRsd', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(profileId) && isValidId(rashodId);
+      }
+
+      match /ustedjeno/{ustedjenoId} {
+        allow get: if isOwner(userId) && isValidId(profileId) && isValidId(ustedjenoId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(profileId) && isValidId(ustedjenoId) &&
+          incoming().keys().hasAll(['userId', 'profileId', 'year', 'month', 'day', 'dateIso', 'amountEur', 'exchangeRate', 'amountRsd', 'note', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'profileId', 'year', 'month', 'day', 'dateIso', 'amountEur', 'exchangeRate', 'amountRsd', 'note', 'createdAt', 'updatedAt']) &&
+          isValidTimestampsOnCreate(incoming()) &&
+          isValidUstedjeno(incoming(), userId, profileId);
+        allow update: if isOwner(userId) && isValidId(profileId) && isValidId(ustedjenoId) &&
+          incoming().userId == existing().userId &&
+          incoming().profileId == existing().profileId &&
+          isValidTimestampsOnUpdate(incoming()) &&
+          isValidUstedjeno(incoming(), userId, profileId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['year', 'month', 'day', 'dateIso', 'amountEur', 'exchangeRate', 'amountRsd', 'note', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(profileId) && isValidId(ustedjenoId);
+      }
+
+      match /dugovanja/{dugovanjeId} {
+        allow get: if isOwner(userId) && isValidId(profileId) && isValidId(dugovanjeId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(profileId) && isValidId(dugovanjeId) &&
+          incoming().keys().hasAll(['userId', 'profileId', 'dateIso', 'person', 'category', 'amountRsd', 'direction', 'status', 'note', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'profileId', 'dateIso', 'person', 'category', 'amountRsd', 'direction', 'status', 'note', 'createdAt', 'updatedAt']) &&
+          isValidTimestampsOnCreate(incoming()) &&
+          isValidDugovanje(incoming(), userId, profileId);
+        allow update: if isOwner(userId) && isValidId(profileId) && isValidId(dugovanjeId) &&
+          incoming().userId == existing().userId &&
+          incoming().profileId == existing().profileId &&
+          isValidTimestampsOnUpdate(incoming()) &&
+          isValidDugovanje(incoming(), userId, profileId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['dateIso', 'person', 'category', 'amountRsd', 'direction', 'status', 'note', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(profileId) && isValidId(dugovanjeId);
+      }
+    }
+  }
+}

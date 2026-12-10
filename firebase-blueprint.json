@@ -1,0 +1,143 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Multi-user profile belonging to an authenticated Google account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the account owner" },
+        "name": { "type": "string", "description": "Profile display name (e.g. Radivoje, Ivana)" },
+        "passwordHash": { "type": "string", "description": "PBKDF2/SHA-256 salted password hash" },
+        "passwordSalt": { "type": "string", "description": "Per-profile cryptographic salt" },
+        "avatarColorHex": { "type": "string", "description": "Hex color for profile avatar badge" },
+        "avatarUri": { "type": "string", "description": "Local URI or empty string for profile picture" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "name", "passwordHash", "passwordSalt", "avatarColorHex", "avatarUri", "createdAt", "updatedAt"]
+    },
+    "ProfileSettings": {
+      "title": "ProfileSettings",
+      "description": "Per-profile settings including active period, EUR rate, categories, and theme preference.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "profileId": { "type": "string" },
+        "activeYear": { "type": "integer" },
+        "activeMonth": { "type": "integer" },
+        "exchangeRate": { "type": "number" },
+        "expenseCategories": { "type": "array" },
+        "incomeCategories": { "type": "array" },
+        "debtCategories": { "type": "array" },
+        "themeMode": { "type": "string", "enum": ["DARK", "LIGHT"] },
+        "notificationsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "profileId", "activeYear", "activeMonth", "exchangeRate", "expenseCategories", "incomeCategories", "debtCategories", "themeMode", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "Prihod": {
+      "title": "Prihod",
+      "description": "Income entry scoped to a user profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "profileId": { "type": "string" },
+        "year": { "type": "integer" },
+        "month": { "type": "integer" },
+        "day": { "type": "integer" },
+        "dateIso": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "amountRsd": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "profileId", "year", "month", "day", "dateIso", "category", "description", "amountRsd", "createdAt", "updatedAt"]
+    },
+    "Rashod": {
+      "title": "Rashod",
+      "description": "Expense entry scoped to a user profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "profileId": { "type": "string" },
+        "year": { "type": "integer" },
+        "month": { "type": "integer" },
+        "day": { "type": "integer" },
+        "dateIso": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "amountRsd": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "profileId", "year", "month", "day", "dateIso", "category", "description", "amountRsd", "createdAt", "updatedAt"]
+    },
+    "Ustedjeno": {
+      "title": "Ustedjeno",
+      "description": "Savings record in EUR and RSD scoped to a user profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "profileId": { "type": "string" },
+        "year": { "type": "integer" },
+        "month": { "type": "integer" },
+        "day": { "type": "integer" },
+        "dateIso": { "type": "string" },
+        "amountEur": { "type": "number" },
+        "exchangeRate": { "type": "number" },
+        "amountRsd": { "type": "number" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "profileId", "year", "month", "day", "dateIso", "amountEur", "exchangeRate", "amountRsd", "note", "createdAt", "updatedAt"]
+    },
+    "Dugovanje": {
+      "title": "Dugovanje",
+      "description": "Debt entry scoped to a user profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "profileId": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "person": { "type": "string" },
+        "category": { "type": "string" },
+        "amountRsd": { "type": "number" },
+        "direction": { "type": "string", "enum": ["KO_MENI_DUGUJE", "KOME_JA_DUGUJEM"] },
+        "status": { "type": "string", "enum": ["Aktivno", "Vraćeno"] },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "profileId", "dateIso", "person", "category", "amountRsd", "direction", "status", "note", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles isolated under each authenticated Google user."
+    },
+    "/users/{userId}/profiles/{profileId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ProfileSettings" },
+      "description": "Per-profile settings document."
+    },
+    "/users/{userId}/profiles/{profileId}/prihodi/{prihodId}": {
+      "schema": { "$ref": "#/entities/Prihod" },
+      "description": "Per-profile income entries."
+    },
+    "/users/{userId}/profiles/{profileId}/rashodi/{rashodId}": {
+      "schema": { "$ref": "#/entities/Rashod" },
+      "description": "Per-profile expense entries."
+    },
+    "/users/{userId}/profiles/{profileId}/ustedjeno/{ustedjenoId}": {
+      "schema": { "$ref": "#/entities/Ustedjeno" },
+      "description": "Per-profile savings entries."
+    },
+    "/users/{userId}/profiles/{profileId}/dugovanja/{dugovanjeId}": {
+      "schema": { "$ref": "#/entities/Dugovanje" },
+      "description": "Per-profile debt entries."
+    }
+  }
+}

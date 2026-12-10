@@ -1,0 +1,53 @@
+<resources>
+    <string name="app_name">RiA - MASTER BUDGET</string>
+    <string name="nav_dashboard">Pregled</string>
+    <string name="nav_prihodi">Prihodi</string>
+    <string name="nav_rashodi">Rashodi</string>
+    <string name="nav_ustedjeno">Štednja</string>
+    <string name="nav_dugovanje">Dugovi</string>
+    <string name="nav_za_trosak">Za trošak</string>
+    <string name="nav_unos">Unos</string>
+    <string name="nav_podesavanja">Podešavanja</string>
+
+    <string name="dashboard_annual_overview">GODIŠNJI FINANSIJSKI PREGLED</string>
+    <string name="dashboard_monthly_overview">MESEČNI FINANSIJSKI PREGLED</string>
+    <string name="dashboard_add_data">+ UNOS PODATAKA</string>
+    <string name="dashboard_latest_transactions">Poslednje transakcije</string>
+    <string name="dashboard_see_all">Sve</string>
+    <string name="dashboard_monthly_comparison">Mesečno poređenje (Prihodi vs Rashodi)</string>
+    <string name="dashboard_yearly_comparison">Godišnje poređenje</string>
+    <string name="dashboard_expense_categories">Struktura rashoda po kategorijama</string>
+    <string name="dashboard_savings_progress">Kretanje štednje</string>
+    <string name="dashboard_debt_summary">Pregled dugovanja</string>
+
+    <string name="card_prihodi">Prihodi</string>
+    <string name="card_rashodi">Rashodi</string>
+    <string name="card_ustedjeno">Ušteđeno</string>
+    <string name="card_za_trosak">Za Trošak</string>
+    <string name="card_dugovanje">Dugovanje</string>
+
+    <string name="prihodi_title">Prihodi</string>
+    <string name="prihodi_subtitle">Pregled po godinama, mesecima i danima</string>
+    <string name="rashodi_title">Rashodi</string>
+    <string name="rashodi_subtitle">Pregled troškova po godini, mesecu, kategoriji i danu</string>
+    <string name="ustedjeno_title">Ušteđeno</string>
+    <string name="ustedjeno_subtitle">Evidencija mesečne i godišnje štednje u EUR i RSD</string>
+    <string name="dugovanje_title">Dugovanje</string>
+    <string name="dugovanje_owe_me">KO MENI DUGUJE</string>
+    <string name="dugovanje_i_owe">KOME JA DUGUJEM</string>
+    <string name="za_trosak_title">Za Trošak</string>
+    <string name="za_trosak_subtitle">Raspoloživo za trošenje: Prihodi - Rashodi - Ušteđeno</string>
+    <string name="unos_title">Unos podataka</string>
+    <string name="unos_subtitle">Izaberite tip finansijske transakcije</string>
+    <string name="podesavanja_title">Podešavanja</string>
+    <string name="podesavanja_subtitle">Aktivni period, kurs i kategorije</string>
+
+    <string name="action_add">Dodaj</string>
+    <string name="action_save">Sačuvaj</string>
+    <string name="action_edit">Izmeni</string>
+    <string name="action_delete">Obriši</string>
+    <string name="action_cancel">Otkaži</string>
+    <string name="action_back">Nazad</string>
+    <string name="status_active">Aktivno</string>
+    <string name="status_returned">Vraćeno</string>
+</resources>
