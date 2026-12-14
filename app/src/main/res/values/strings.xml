@@ -1,4 +1,5 @@
 <resources>
+    <string name="default_web_client_id">OVDE_IDE_TVOJ_WEB_CLIENT_ID</string>
     <string name="app_name">RiA - MASTER BUDGET</string>
     <string name="nav_dashboard">Pregled</string>
     <string name="nav_prihodi">Prihodi</string>
