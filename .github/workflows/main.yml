@@ -26,5 +26,5 @@ jobs:
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
-        name: release-aab
-        path: app/build/outputs/bundle/release/*.aab
+          name: release-aab
+          path: app/build/outputs/bundle/release/*.aab
